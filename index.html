@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TILATA AI MUSIC STUDIO PRO</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#080b19;color:white;
+font-family:Arial;padding:18px;
+}
+.app{max-width:550px;margin:auto}
+h1{text-align:center;color:#b99aff}
+.sub{text-align:center;color:#aaa}
+.panel{
+background:#151a30;padding:17px;
+border-radius:17px;margin:15px 0;
+border:1px solid #30375b;
+}
+label{display:block;margin:13px 0 7px}
+input,select,textarea{
+width:100%;padding:13px;border:1px solid #454d72;
+border-radius:10px;background:#090e20;color:white;
+}
+textarea{min-height:115px;resize:vertical}
+button{
+width:100%;padding:14px;margin-top:12px;
+border:0;border-radius:12px;
+background:linear-gradient(90deg,#7654ff,#bd4dff);
+color:white;font-weight:bold;font-size:15px;
+}
+button:active{opacity:.7}
+.secondary{background:#263354}
+#status{color:#a9ffcf;text-align:center}
+audio{width:100%;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🎵 TILATA AI</h1>
+<p class="sub">MUSIC STUDIO PRO</p>
+
+<div class="panel">
+<h3>🎤 Ыр жаратуу студиясы</h3>
+
+<label>Ырдын аталышы</label>
+<input id="title" placeholder="Мисалы: Нургизам">
+
+<label>Тил тандоо</label>
+<select id="lang">
+<option value="ky-KG">Кыргызча</option>
+<option value="ru-RU">Русский</option>
+<option value="en-US">English</option>
+</select>
+
+<label>Үн тандоо</label>
+<select id="voice">
+<option value="female">Аял үнү</option>
+<option value="male">Эркек үнү</option>
+</select>
+
+<label>Музыканын стили</label>
+<select id="style">
+<option>Romantic Pop</option>
+<option>Dance Pop</option>
+<option>Modern Kyrgyz Pop</option>
+<option>Slow Emotional</option>
+<option>Hip Hop</option>
+<option>Club Remix</option>
+</select>
+
+<label>Ырдын сөзү</label>
+<textarea id="lyrics" placeholder="Ырдын текстин бул жерге жаз..."></textarea>
+
+<button onclick="speak()">🎤 Ырды үн менен окуу</button>
+<button class="secondary" onclick="stop()">⏹ Токтотуу</button>
+</div>
+
+<div class="panel">
+<h3>🎧 Минусовка жүктөө</h3>
+<input type="file" id="music" accept="audio/*">
+<audio id="player" controls></audio>
+<button onclick="downloadMusic()">⬇ Минусовканы жүктөө</button>
+</div>
+
+<div class="panel">
+<h3>📝 Ыр текстин сактоо</h3>
+<button onclick="saveLyrics()">Текстти TXT кылып сактоо</button>
+</div>
+
+<p id="status">Система даяр ✅</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let uploadedFile=null;
+
+$("music").onchange=e=>{
+uploadedFile=e.target.files[0];
+if(uploadedFile){
+$("player").src=URL.createObjectURL(uploadedFile);
+$("status").textContent="Минусовка жүктөлдү ✅";
+}
+};
+
+function speak(){
+let text=$("lyrics").value.trim();
+if(!text){
+alert("Алгач ырдын текстин жаз!");
+return;
+}
+if(!("speechSynthesis" in window)){
+alert("Бул браузер үн функциясын колдобойт.");
+return;
+}
+speechSynthesis.cancel();
+
+let utterance=new SpeechSynthesisUtterance(text);
+utterance.lang=$("lang").value;
+utterance.rate=0.85;
+
+let voices=speechSynthesis.getVoices();
+let lang=$("lang").value.split("-")[0];
+let matching=voices.filter(v=>v.lang.toLowerCase().startsWith(lang));
+
+if(matching.length){
+let selected=matching[0];
+utterance.voice=selected;
+}
+
+utterance.onstart=()=>{
+$("status").textContent="Үн окулуп жатат 🎤";
+};
+utterance.onend=()=>{
+$("status").textContent="Даяр ✅";
+};
+utterance.onerror=()=>{
+$("status").textContent="Үн чыгарууда ката кетти";
+};
+speechSynthesis.speak(utterance);
+}
+
+function stop(){
+speechSynthesis.cancel();
+$("status").textContent="Токтотулду";
+}
+
+function saveLyrics(){
+let text=$("lyrics").value;
+if(!text){alert("Текст жок");return;}
+let blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download=($("title").value||"TILATA_SONG")+".txt";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function downloadMusic(){
+if(!uploadedFile){
+alert("Алгач минусовка жүктө!");
+return;
+}
+let a=document.createElement("a");
+a.href=URL.createObjectURL(uploadedFile);
+a.download=uploadedFile.name;
+a.click();
+}
+</script>
+</body>
+</html>
